@@ -5,15 +5,14 @@ description: Use when changing persistent data, database schemas, migrations, ba
 
 # Migrate
 
-Migrations move forward. Applied migrations are immutable. Create a new migration to correct anything already on main or applied elsewhere.
+Migrations move forward. Applied migrations are immutable. Create a new migration to correct anything already on main or applied elsewhere. Write migrations without a down step: it is never exercised, so it cannot be trusted, and redeploying an older image does not run it.
 
 ## Plan compatibility
 
-- Name each contract the change breaks across releases: stored formats, messages, APIs and flag meanings. Old and new releases run side by side during a deploy, and a flag change reaches instances unevenly.
-- Keep each contract compatible through a structural guarantee: additive fields old code ignores, expand and contract, or versioned messages a worker claims only up to the version it understands. Put the guarantee in the shared owner (queue, store, flag reader) so every feature inherits it, and propose adding it there when it is missing. Feature code that detects and repairs one rollout window earns no place.
-- Instead of a guarantee, accept a short revision-overlap window when its harm is limited and the user can recover, such as a request that fails during the deploy and works on retry. List the window in the PR with its harm and recovery, and ship the change in one release rather than an expand-and-contract sequence. Use expand and contract when the harm is not acceptable: lost or corrupted data, or a failure the user cannot recover from.
-- Roll forward: the next release fixes a bad one. Rollback is no recovery plan, so feature code, proof and review spend nothing on it.
-- Identify the point where each contract becomes active.
+- Build so the feature's flag can turn it off: the old path keeps working and stored formats stay backwards compatible, through additive fields the flag-off path ignores or expand and contract. Turning the flag off is the cheap way back.
+- Give the switch itself little weight. Avoid trouble in the seconds while two releases overlap or a flag reaches instances unevenly where the design makes that cheap, and otherwise accept it. When the code that manages a rollout or rollback rivals the feature it protects, the design is wrong: that code buys false confidence, and the real incident, which arrives some other way, is harder to fix through it.
+- Roll forward. Redeploying an older application image is a last resort that should feel dirty; design, proof and review spend nothing on it.
+- Identify old and new readers and writers, and the point where each contract becomes active.
 - Expand before switching behavior; contract only after every caller and stored row has moved.
 - Derive schema and application types from one authoritative source where practical.
 - Keep transient migration workflow state separate from domain entities.
@@ -31,4 +30,4 @@ A backfill is not shipped because code exists. Ship its activation and observabi
 
 ## Proof
 
-Load `test`. Prove each compatibility guarantee: old code leaves alone what new code writes, and new code reads what old code wrote. Verify activation, progress, completion, and cleanup. Repository migration tooling and runbooks own exact commands.
+Load `test`. Prove the feature works with its flag on and off, and that the flag-off path reads what the flag-on path wrote. Verify activation, progress, completion, and cleanup. Repository migration tooling and runbooks own exact commands.
