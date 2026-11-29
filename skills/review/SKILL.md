@@ -25,7 +25,8 @@ Rerun every finding yourself and keep what reproduces. A finding is **proved** w
 
 ## Severity
 
-- **P1, blocks:** proved, introduced by this change, and breaks the accepted outcome. Proof makes a finding real; harm makes it P1. Wrong or lost data, a failed or half-applied operation, or a blocked user flow is P1, legacy records included. A blank or missing cell, a cosmetic gap, or a limit the base already had is P2 or P3. A traced risk to security, tenant isolation, data loss, migrations or concurrency is a P1 decision for Kris. A risk that needs a rollout window (old and new releases side by side, a flag reaching instances unevenly, a flag turned off, a rollback) is P2: its fix is a compatibility guarantee in the shared owner or a proposal for one, per [migrate](../migrate/SKILL.md#plan-compatibility).
+- **P1, blocks:** proved, introduced by this change, and breaks the accepted outcome. Proof makes a finding real; harm makes it P1. Wrong or lost data, a failed or half-applied operation, or a blocked user flow is P1, legacy records included. A blank or missing cell, a cosmetic gap, or a limit the base already had is P2 or P3. A traced risk to security, tenant isolation, data loss, migrations or concurrency is a P1 decision for Kris.
+- **Rollout windows** override every P1 rule above, proved or traced. A finding that needs one (old and new releases side by side, a flag reaching instances unevenly, a flag turned off) is P2 whatever it touches; security and tenant isolation stay P1. Its fix is a compatibility guarantee in the shared owner, a proposal for one, or, when the harm is limited and the user can recover, the window listed in the PR as accepted, per [migrate](../migrate/SKILL.md#plan-compatibility). Grade against rolling forward: a risk that exists only after a rollback is no finding.
 - **P2:** a real defect short of that, including behavior the intent discloses or the base already has.
 - **P3:** minor.
 

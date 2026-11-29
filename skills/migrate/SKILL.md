@@ -11,7 +11,8 @@ Migrations move forward. Applied migrations are immutable. Create a new migratio
 
 - Name each contract the change breaks across releases: stored formats, messages, APIs and flag meanings. Old and new releases run side by side during a deploy, and a flag change reaches instances unevenly.
 - Keep each contract compatible through a structural guarantee: additive fields old code ignores, expand and contract, or versioned messages a worker claims only up to the version it understands. Put the guarantee in the shared owner (queue, store, flag reader) so every feature inherits it, and propose adding it there when it is missing. Feature code that detects and repairs one rollout window earns no place.
-- Roll forward. A rollback gets the safety compatibility already gives, and nothing built for it alone.
+- Instead of a guarantee, accept a short revision-overlap window when its harm is limited and the user can recover, such as a request that fails during the deploy and works on retry. List the window in the PR with its harm and recovery, and ship the change in one release rather than an expand-and-contract sequence. Use expand and contract when the harm is not acceptable: lost or corrupted data, or a failure the user cannot recover from.
+- Roll forward: the next release fixes a bad one. Rollback is no recovery plan, so feature code, proof and review spend nothing on it.
 - Identify the point where each contract becomes active.
 - Expand before switching behavior; contract only after every caller and stored row has moved.
 - Derive schema and application types from one authoritative source where practical.
