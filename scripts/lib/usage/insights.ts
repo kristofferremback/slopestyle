@@ -109,14 +109,14 @@ export function insights(db: Database, range: Range, now = Date.now(), scope: Sc
       .query<{ n: number; cost: number }, [number, number]>(
         `SELECT COUNT(DISTINCT a.id) AS n, COALESCE(SUM(r.value), 0) AS cost FROM agents a JOIN requests r ON r.provider = a.provider AND r.agent_id = a.id
          WHERE r.provider = 'claude' AND r.ts_ms >= ? AND r.ts_ms < ? AND a.subagent_type IS NOT NULL AND a.model_requested IS NULL
-           AND (r.model LIKE 'claude-opus%' OR r.model LIKE 'claude-fable%')`,
+           AND r.model LIKE 'claude-fable%'`,
       )
       .get(range.fromMs, range.toMs)!;
     if (inherited.n >= 3 && pct(inherited.cost, total) >= 10) {
       list.push({
         kind: "inherited_model",
         severity: "info",
-        text: `${inherited.n} subagents ran on Opus or Fable without a model choice, using ${amount(provider, inherited.cost)}. CLAUDE_CODE_SUBAGENT_MODEL=sonnet or a model in the Agent call moves mechanical work to a cheaper model.`,
+        text: `${inherited.n} subagents inherited Fable without a model choice, using ${amount(provider, inherited.cost)}. Naming Opus in the Agent call moves delegated work off Fable.`,
         data: { agents: inherited.n, value: inherited.cost },
       });
     }

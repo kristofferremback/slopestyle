@@ -44,7 +44,7 @@ A blank repository, local-only task, or explicit developer direction may use foc
 
 ### Delegation
 
-You plan it, you own it. Run the blueprint steps in order. Each step has two passes, each a fresh subagent on a cheaper model at low effort, handed the previous pass's result:
+You plan it, you own it. Run the blueprint steps in order. Each step has two passes, each a fresh low-effort subagent, handed the previous pass's result:
 
 1. **Implement.** Give it the step's blueprint entry, owned files, constraints, and focused proof commands. Finish when the completion criterion is met and the proof passes.
 2. **Verify and fix.** Give it the diff, completion criterion, and evidence handoff. Independently inspect the behavior, use `test` to select checks and reuse valid evidence, fix what a criterion proves wrong, and report anything larger back instead of redesigning.
