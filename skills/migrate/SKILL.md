@@ -5,7 +5,7 @@ description: Use when changing persistent data, database schemas, migrations, ba
 
 # Migrate
 
-Migrations move forward. Applied migrations are immutable. Create a new migration to correct anything already on main or applied elsewhere. Write migrations without a down step: it is never exercised, so it cannot be trusted, and redeploying an older image does not run it.
+Migrations move forward. Applied migrations are immutable. Create a new migration to correct anything already on main or applied elsewhere.
 
 ## Plan compatibility
 
