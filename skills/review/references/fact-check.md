@@ -5,7 +5,7 @@ Decide whether each finding is true. Its impact is assessed in Report; action is
 Every finding ends as exactly one of:
 
 - **proved**: a rerunnable command over the shipped code or configuration prints output that contradicts the accepted intent: a failing test, a repro script, a configuration diff, a plan, or a dumped job graph. Rerunning the reviewer's command reproduces it. Record the command, its output, and the output the intent requires. Consequences beyond what the output shows stay traced, and the finding says which part is which.
-- **traced**: source evidence supports the claim, but no run shows it. A traced finding is a blocker only for security and authorization, data loss, migrations, or concurrency, where a run is often impractical, and only when the accepted intent and constraints leave that risk undecided; report those as decisions for Kris. Report other traced findings as unproved.
+- **traced**: source evidence supports the claim, but no run shows it. A traced finding is a blocker only for security and authorization, data loss, migrations, or concurrency, where a run is often impractical, and only when the accepted intent and constraints leave that risk undecided; report those as decisions for Kris. Report other traced findings as unproved. A rollout-timing or image-rollback finding follows review's [Severity](../SKILL.md#severity) instead.
 - **unverified**: you could neither support nor disprove it. It stays in the report as unproved.
 - **disproven**: source or a focused probe proves the claim wrong. It leaves the findings and is listed with the evidence and reasoning that disprove it.
 

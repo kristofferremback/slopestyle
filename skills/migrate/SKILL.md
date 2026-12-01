@@ -9,7 +9,10 @@ Migrations move forward. Applied migrations are immutable. Create a new migratio
 
 ## Plan compatibility
 
-- Identify old and new readers, writers, deploy order, rollback limits, and the point where each contract becomes active.
+- Build so the feature's flag can turn it off: the old path keeps working and stored formats stay backwards compatible, through additive fields the flag-off path ignores or expand and contract. Turning the flag off is the cheap way back.
+- Give the switch itself little weight. Avoid trouble in the seconds while two releases overlap or a flag reaches instances unevenly where the design makes that cheap, and otherwise accept it. When the code that manages a rollout or rollback rivals the feature it protects, the design is wrong: that code buys false confidence, and the real incident, which arrives some other way, is harder to fix through it.
+- Roll forward. Redeploying an older application image is a last resort that should feel dirty; design, proof and review spend nothing on it.
+- Identify old and new readers and writers, and the point where each contract becomes active.
 - Expand before switching behavior; contract only after every caller and stored row has moved.
 - Derive schema and application types from one authoritative source where practical.
 - Keep transient migration workflow state separate from domain entities.
@@ -27,4 +30,4 @@ A backfill is not shipped because code exists. Ship its activation and observabi
 
 ## Proof
 
-Load `test`. Prove old and new application versions behave through the planned window. Verify activation, progress, completion, and cleanup. Repository migration tooling and runbooks own exact commands.
+Load `test`. Prove the feature works with its flag on and off, and that the flag-off path reads what the flag-on path wrote. Verify activation, progress, completion, and cleanup. Repository migration tooling and runbooks own exact commands.
