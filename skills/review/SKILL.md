@@ -45,7 +45,7 @@ Rate the change. The rating is your working judgement and stays in your notes.
 4. **Confident:** does what the intent wants and is unlikely to regress or fail.
 5. **Highly confident:** does what the intent wants and is highly unlikely to regress or fail. The passes ran it at its real entry point and what remains is minor.
 
-Before rating, challenge every P1 as Kris would: is it proved at the head, introduced by this change, and does holding this approval prevent the harm? A harm that merge order, another open PR or the base already accounts for is a note, not a blocker.
+Before rating, challenge every P1 as Kris would: is it proved at the head, introduced by this change, would production reach it, and does holding this approval prevent the harm? A trigger production rarely reaches, such as an injected fault, a partial apply or a sub-second race, makes the finding a P2 unless the data it loses is unrecoverable. Security and tenant isolation findings keep their grade. A harm that merge order, another open PR or the base already accounts for is a note, not a blocker.
 
 An open P1, including one awaiting Kris's decision, caps the rating at 3: good bones when the fix leaves the design standing, lower when it does not. Many weak P2s scattered in corners can stay a 4. P2s on the path the change exists to deliver, or that together leave users seeing wrong results, make it a 3. Most changes land on 3 to 5, 2 is rare, and 1 is reserved for the truly bad.
 
