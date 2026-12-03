@@ -29,21 +29,27 @@ Rerun every finding yourself and keep what reproduces. A finding is **proved** w
 - **P2:** a real defect short of that, including behavior the intent discloses or the base already has.
 - **P3:** minor.
 
-Rollout timing sits outside the scale. A finding that needs two releases overlapping, a flag reaching instances unevenly or the moment a flag switches goes in the report as a one-line note for Kris, proved or traced, even when it describes lost data or a race, and is never a blocker. Its answer is a cheaper design, not more code. Only security and tenant isolation are graded as usual. A finding that exists only after redeploying an older image is no finding.
+Rollout timing sits outside the scale. A finding that needs two releases overlapping, a flag reaching instances unevenly or the moment a flag switches goes in the report as a one-line note for Kris, proved or traced, even when it describes lost data or a race, and leaves merge safety alone. Its answer is a cheaper design, not more code. Only security and tenant isolation are graded as usual. A finding that exists only after redeploying an older image is no finding.
 
 Validation a status check owns, such as agent evals, and manual validation never block; name what the author should run. Reviewing changed eval or test code is ordinary review.
 
 ## Merge safety
 
-Severity grades each finding alone. Merge safety answers for the whole change: does it do what the intent wants, and will it hold in production? You set it as coordinator, once every finding is verified and graded. A single-pass request or a plan review reports its findings without a verdict.
+Severity grades each finding alone. Merge safety grades the whole change: does it do what the intent wants, and will it hold in production? You set it as coordinator, once every finding is verified and graded, from what the findings add up to. A single-pass request or a plan review reports its findings without a verdict.
 
-The verdict is **approve** or **hold**. A hold stands on its **blockers**, and a change with none is approved. A blocker is one of:
+Rate the change. The rating is your working judgement and stays in your notes.
 
-- an open P1, including one awaiting Kris's decision.
-- P2s on the path the change exists to deliver, or that together leave users seeing wrong results, counted as one blocker. Weak P2s scattered in corners stay findings.
-- a change that does not do what the intent wants.
+1. **Do not merge:** misses the point entirely and is definitely unsafe to merge.
+2. **Not confident:** misses the point, or has flaws that make it unsafe to merge.
+3. **Good bones:** does what the intent wants and probably holds in production, with something to fix or decide before it merges.
+4. **Confident:** does what the intent wants and is unlikely to regress or fail.
+5. **Highly confident:** does what the intent wants and is highly unlikely to regress or fail. The passes ran it at its real entry point and what remains is minor.
 
-Before holding, challenge every P1 as Kris would: is it proved at the head, introduced by this change, and does holding this approval prevent the harm? A harm that merge order, another open PR or the base already accounts for is a note, not a blocker.
+Before rating, challenge every P1 as Kris would: is it proved at the head, introduced by this change, and does holding this approval prevent the harm? A harm that merge order, another open PR or the base already accounts for is a note, not a blocker.
+
+An open P1, including one awaiting Kris's decision, caps the rating at 3: good bones when the fix leaves the design standing, lower when it does not. Many weak P2s scattered in corners can stay a 4. P2s on the path the change exists to deliver, or that together leave users seeing wrong results, make it a 3. Most changes land on 3 to 5, 2 is rare, and 1 is reserved for the truly bad.
+
+The report carries the **verdict**: **approve** at 4 or 5, **hold** below. A hold names its **blockers**: the findings that, cleared, raise the rating to 4. A change that misses the intent is one.
 
 Each blocker states what clears it: the outcome the intent requires, as a command and its output, or the decision Kris makes. Write each as a condition a re-review can check at the new head.
 
@@ -53,7 +59,7 @@ A re-review reads the earlier review and closes each of its blockers against wha
 
 ## Report
 
-Write for a phone. Open with the banner for the verdict, copied verbatim from [merge safety banners](references/merge-safety.md), and one sentence on what the verdict rests on. A hold then lists its blockers, one line each: the finding and what clears it. Then every actionable finding, P1 first: location, trigger, the consequence followed through to the user, evidence, and the smallest fix or decision. Each blocker adds the command, its output and the remedy in place of the smallest fix. A behavior change the intent does not mention, such as a stricter check, a lost setting or a new state the old code never reached, is a P2 decision for the author with its source evidence, even before it runs; it never goes in the appendix. Then at most five style findings and a short paragraph per question. The appendix holds only hypotheses missing a step in their chain. The report is done when every closed hypothesis that is not disproved appears in it; a finding left out is a finding lost.
+Write for a phone. Open with the banner for the verdict, copied verbatim from [merge safety banners](references/merge-safety.md), and one sentence on the findings the verdict rests on. A hold then lists its blockers, one line each: the finding and what clears it. Then every actionable finding, P1 first: location, trigger, the consequence followed through to the user, evidence, and the smallest fix or decision. Each blocker adds the command, its output and the remedy in place of the smallest fix. A behavior change the intent does not mention, such as a stricter check, a lost setting or a new state the old code never reached, is a P2 decision for the author with its source evidence, even before it runs; it never goes in the appendix. Then at most five style findings and a short paragraph per question. The appendix holds only hypotheses missing a step in their chain. The report is done when every closed hypothesis that is not disproved appears in it; a finding left out is a finding lost.
 
 Posting the review, approving the PR and requesting changes all reach GitHub as one PR review. The body opens as the report does, and holds whatever has no code to sit on. Each finding goes once, as an inline comment [placed on the code](references/style-worksheet.md#place-comments-on-the-code), where the author can reply to it. Submit it as a comment unless Kris asks for an approval or change request.
 
