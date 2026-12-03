@@ -117,6 +117,22 @@ button {
   stroke-linejoin: round;
 }
 
+.promotion-hits {
+  stroke: transparent;
+  stroke-width: 10px;
+}
+
+.promotion-hits,
+.promotion-strokes {
+  pointer-events: stroke;
+}
+
+.promotion-highlights {
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 2.5px;
+}
+
 .lane-head {
   display: flex;
   align-items: center;
