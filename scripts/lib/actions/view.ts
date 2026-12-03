@@ -24,6 +24,7 @@ interface SameCommit {
   id: number;
   number: number;
   url: string;
+  promotion?: "source" | "target";
 }
 
 export interface RunView {
@@ -128,7 +129,29 @@ function groupJobs(jobs: Job[]): GroupView[] {
   });
 }
 
+const releaseDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" });
+const workflowPath = (run: WorkflowRun) => run.path?.split("@", 1)[0];
+
+function promotionSources(pipelines: SnapshotInput["pipelines"]): Map<number, number> {
+  const runs = pipelines.flatMap((pipeline) => pipeline.runs);
+  const releases = new Map<string, number>();
+  for (const run of runs) {
+    if (workflowPath(run) !== ".github/workflows/app_deploy.yaml") continue;
+    // App Deploy names its release after the originating run's Stockholm creation date and run number.
+    const tag = `release/${releaseDate.format(new Date(run.created_at))}.${run.run_number}`;
+    releases.set(`${run.head_sha}:${tag}`, run.id);
+  }
+  const sources = new Map<number, number>();
+  for (const run of runs) {
+    if (run.event !== "release" || workflowPath(run) !== ".github/workflows/promote.yaml") continue;
+    const source = releases.get(`${run.head_sha}:${run.head_branch}`);
+    if (source !== undefined) sources.set(run.id, source);
+  }
+  return sources;
+}
+
 export function buildSnapshot(input: SnapshotInput): Snapshot {
+  const sources = promotionSources(input.pipelines);
   return {
     repo: input.repo,
     pipelines: input.pipelines.map((pipeline) => {
@@ -154,7 +177,12 @@ export function buildSnapshot(input: SnapshotInput): Snapshot {
           failedJobs: jobs.filter(isFailed).map((job) => ({ name: job.name, url: job.html_url })),
           sameCommit: input.pipelines
             .filter((other) => other.name !== pipeline.name)
-            .flatMap((other) => other.runs.filter((match) => match.head_sha === run.head_sha).map((match) => ({ pipeline: other.name, id: match.id, number: match.run_number, url: match.html_url }))),
+            .flatMap((other) => other.runs.filter((match) => match.head_sha === run.head_sha).map((match): SameCommit => {
+              const link = { pipeline: other.name, id: match.id, number: match.run_number, url: match.html_url };
+              if (sources.get(match.id) === run.id) return { ...link, promotion: "target" };
+              if (sources.get(run.id) === match.id) return { ...link, promotion: "source" };
+              return link;
+            })),
         };
       });
       const active = (run: RunView) => (run.status === "completed" ? 1 : 0);

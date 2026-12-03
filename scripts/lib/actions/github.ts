@@ -2,6 +2,7 @@ export interface WorkflowRun {
   id: number;
   run_number: number;
   run_attempt: number;
+  path?: string;
   event: string;
   status: string | null;
   conclusion: string | null;
