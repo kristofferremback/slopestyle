@@ -121,7 +121,13 @@ function card(run: RunView, newest: boolean): string {
   const chips = [
     ...run.failedJobs.map((job) => `<a class="chip fail" ${job.url ? `href="${esc(job.url)}" target="_blank" rel="noreferrer"` : ""} title="${esc(job.name)}">${esc(job.name)}</a>`),
     ...(run.jobsError ? [`<span class="chip" title="${esc(run.jobsError)}">Jobs unavailable: ${esc(run.jobsError)}</span>`] : []),
-    ...run.sameCommit.map((match) => `<a class="chip" href="#run-${match.id}" title="Same commit">${esc(match.pipeline)} #${match.number}</a>`),
+    ...run.sameCommit.map((match) => {
+      const label = `${esc(match.pipeline)} #${match.number}`;
+      const href = `href="#run-${match.id}"`;
+      if (match.promotion === "target") return `<a class="chip" ${href} data-promotion>Promotes to ${label}</a>`;
+      if (match.promotion === "source") return `<a class="chip" ${href}>Release from ${label}</a>`;
+      return `<a class="chip" ${href} title="Same commit">${label}</a>`;
+    }),
   ];
   const chev = run.groups.length > 0 ? `<button type="button" class="chev" aria-expanded="${open}" aria-label="Toggle jobs"></button>` : "<span></span>";
   return `<article class="card ${state}${open ? " open" : ""}" id="run-${run.id}">
@@ -148,6 +154,40 @@ function lane(pipeline: PipelineView): string {
   return `<section aria-label="${esc(pipeline.name)}"><div class="lane-head"><h2><a href="${esc(pipeline.url)}" target="_blank" rel="noreferrer">${esc(pipeline.name)}</a></h2><span class="counts hint">${counts}</span><span class="pips" aria-hidden="true">${pips}</span></div>${body}</section>`;
 }
 
+function drawPromotions(): void {
+  const overlay = lanes.querySelector<SVGSVGElement>(".promotion-lines");
+  if (!overlay) return;
+  const bounds = overlay.getBoundingClientRect();
+  const gutters = new Map<Element, { from: Element; to: Element }[]>();
+  for (const link of lanes.querySelectorAll<HTMLAnchorElement>("[data-promotion]")) {
+    const from = link.closest(".card")!;
+    const to = document.getElementById(link.hash.slice(1));
+    const lane = from.parentElement!;
+    if (!to || lane.nextElementSibling !== to.parentElement) continue;
+    const connectors = gutters.get(lane) ?? [];
+    connectors.push({ from, to });
+    gutters.set(lane, connectors);
+  }
+
+  const paths = [...gutters.values()].flatMap((connectors) => connectors.map(({ from, to }, index) => {
+    const x1 = from.getBoundingClientRect().right - bounds.left;
+    const x2 = to.getBoundingClientRect().left - bounds.left;
+    if (x2 <= x1) return ""; // Lanes have wrapped onto separate rows.
+    const center = (card: Element) => {
+      const header = card.querySelector(".card-head")!.getBoundingClientRect();
+      return header.top + header.height / 2 - bounds.top;
+    };
+    let y1 = center(from);
+    const y2 = center(to);
+    if (Math.abs(y1 - y2) < 10) y1 = y2 + (y1 < y2 ? -10 : 10);
+    const bend = x1 + 6 + (x2 - x1 - 12) * (index + 1) / (connectors.length + 1);
+    return `<path d="M ${x1} ${y1} H ${bend} V ${y2} H ${x2} m -5 -3 l 5 3 -5 3"/>`;
+  }));
+  overlay.innerHTML = paths.join("");
+}
+
+const promotionLayout = new ResizeObserver(drawPromotions);
+
 function render(force = false): void {
   if (!snapshot) return;
   repoLink.textContent = snapshot.repo;
@@ -160,7 +200,9 @@ function render(force = false): void {
   if (!force && key === renderedKey) return;
   renderedKey = key;
   const { scrollX, scrollY } = window;
-  lanes.innerHTML = snapshot.loading ? '<p class="hint">Waiting for the first poll…</p>' : snapshot.pipelines.map(lane).join("");
+  lanes.innerHTML = snapshot.loading ? '<p class="hint">Waiting for the first poll…</p>' : `${snapshot.pipelines.map(lane).join("")}<svg class="promotion-lines" aria-hidden="true"></svg>`;
+  promotionLayout.disconnect();
+  for (const section of lanes.querySelectorAll("section")) promotionLayout.observe(section);
   tick();
   window.scrollTo(scrollX, scrollY);
 }

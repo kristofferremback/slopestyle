@@ -9,6 +9,7 @@ function run(id: number, overrides: Partial<WorkflowRun> = {}): WorkflowRun {
     id,
     run_number: id - 1000,
     run_attempt: 1,
+    path: ".github/workflows/deploy.yaml",
     event: "push",
     status: "completed",
     conclusion: "success",
@@ -88,6 +89,41 @@ test("should group, roll up, order and link runs when building a snapshot", () =
 
   expect(lane.runs[2]!.sameCommit).toEqual([{ pipeline: "Prod", id: 2001, number: 7, url: "https://github.com/example/app/actions/runs/2001" }]);
   expect(lane.runs[0]!.sameCommit).toEqual([]);
+});
+
+test("should link a release promotion to the dev run named by its tag when polling", async () => {
+  const created_at = "2026-09-02T22:30:00Z"; // September 3 in Stockholm.
+  const appDeploy = { path: ".github/workflows/app_deploy.yaml", head_sha: "shared", created_at };
+  let dev = [
+    run(1001, { ...appDeploy, updated_at: "2026-09-03T00:01:00Z" }),
+    run(1002, { ...appDeploy, path: ".github/workflows/app_deploy.yaml@main", event: "workflow_dispatch" }),
+  ];
+  const promotion = {
+    path: ".github/workflows/promote.yaml", head_sha: "shared", event: "release", head_branch: "release/2026-09-03.1",
+    created_at: "2026-09-03T00:00:00Z", status: "queued", conclusion: null,
+  };
+  const prod = [
+    run(2001, promotion),
+    run(2002, { ...promotion, path: ".github/workflows/promote.yaml@release/2026-09-03.2", head_branch: "release/2026-09-03.2" }),
+    run(2003, { ...promotion, event: "workflow_dispatch" }),
+    run(2004, { ...promotion, head_branch: "release/2026-09-02.1" }),
+    run(2005, { ...promotion, head_sha: "different" }),
+  ];
+  const unrelated = run(3001, { path: ".github/workflows/build.yaml", head_sha: "shared", run_number: 1, created_at });
+  const { fetcher } = stubFetch((url) => {
+    if (url.includes("/workflows/123/")) return Response.json({ workflow_runs: dev });
+    if (url.includes("/workflows/promote.yaml/")) return Response.json({ workflow_runs: prod });
+    if (url.includes("/workflows/build.yaml/")) return Response.json({ workflow_runs: [unrelated] });
+    return Response.json({ jobs: [] });
+  });
+  const pipelines = [{ name: "Dev", workflow: "123" }, { name: "Prod", workflow: "promote.yaml" }, { name: "Build", workflow: "build.yaml" }];
+  const poll = createPoller({ repo: config.repo, pipelines }, createGithubClient({ token: "t", fetch: fetcher }));
+  const links = (snapshot: Awaited<ReturnType<typeof poll>>) => snapshot.pipelines.flatMap((lane) => lane.runs.flatMap((entry) =>
+    entry.sameCommit.filter((link) => link.promotion).map((link) => [entry.id, link.id, link.promotion]),
+  ));
+  expect(links(await poll())).toEqual([[1001, 2001, "target"], [1002, 2002, "target"], [2001, 1001, "source"], [2002, 1002, "source"]]);
+  dev = [];
+  expect(links(await poll())).toEqual([]);
 });
 
 function stubFetch(responses: (url: string, headers: Headers) => Response) {
