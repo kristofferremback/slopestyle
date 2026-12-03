@@ -28,6 +28,7 @@ const lanes = $("#lanes");
 const banner = $("#banner");
 const updated = $("#updated");
 const repoLink = $<HTMLAnchorElement>("#repo");
+const canHover = matchMedia("(any-hover: hover)");
 
 // The user's expand/collapse choices, keyed by run id and group name. Anything absent follows the default.
 const choices = new Map<string, boolean>();
@@ -106,7 +107,9 @@ function timeline(run: RunView): string {
 
 function card(run: RunView, newest: boolean): string {
   const state = run.state;
-  const open = expanded(`r:${run.id}`, newest) && run.groups.length > 0;
+  const choice = choices.get(`r:${run.id}`);
+  const open = (choice ?? newest) && run.groups.length > 0;
+  const promoteHighlight = open && choice === true ? " data-promotion-open" : "";
   const started = ms(run.startedAt);
   const end = isActive(run) ? null : run.updatedAt;
   const meta = [
@@ -130,7 +133,7 @@ function card(run: RunView, newest: boolean): string {
     }),
   ];
   const chev = run.groups.length > 0 ? `<button type="button" class="chev" aria-expanded="${open}" aria-label="Toggle jobs"></button>` : "<span></span>";
-  return `<article class="card ${state}${open ? " open" : ""}" id="run-${run.id}">
+  return `<article class="card ${state}${open ? " open" : ""}" id="run-${run.id}"${promoteHighlight}>
     <div class="card-head" data-toggle="r:${run.id}">${chev}${icon(state)}
       <span class="title"><a href="${esc(run.url)}" target="_blank" rel="noreferrer" title="${esc(run.title)}">${esc(run.title)}</a> ${failing}</span>
       ${durSpan(run.startedAt, end)}
@@ -169,10 +172,10 @@ function drawPromotions(): void {
     gutters.set(lane, connectors);
   }
 
-  const paths = [...gutters.values()].flatMap((connectors) => connectors.map(({ from, to }, index) => {
+  const paths = [...gutters.values()].flatMap((connectors) => connectors.flatMap(({ from, to }, index) => {
     const x1 = from.getBoundingClientRect().right - bounds.left;
     const x2 = to.getBoundingClientRect().left - bounds.left;
-    if (x2 <= x1) return ""; // Lanes have wrapped onto separate rows.
+    if (x2 <= x1) return []; // Lanes have wrapped onto separate rows.
     const center = (card: Element) => {
       const header = card.querySelector(".card-head")!.getBoundingClientRect();
       return header.top + header.height / 2 - bounds.top;
@@ -181,9 +184,47 @@ function drawPromotions(): void {
     const y2 = center(to);
     if (Math.abs(y1 - y2) < 10) y1 = y2 + (y1 < y2 ? -10 : 10);
     const bend = x1 + 6 + (x2 - x1 - 12) * (index + 1) / (connectors.length + 1);
-    return `<path d="M ${x1} ${y1} H ${bend} V ${y2} H ${x2} m -5 -3 l 5 3 -5 3"/>`;
+    return [{
+      id: `promotion-${from.id}-${to.id}`,
+      from: from.id,
+      to: to.id,
+      line: `M ${x1} ${y1} H ${bend} V ${y2} H ${x2} m -5 -3 l 5 3 -5 3`,
+      hit: `M ${x1 + 5} ${y1} H ${bend} V ${y2} H ${x2 - 5}`,
+    }];
   }));
-  overlay.innerHTML = paths.join("");
+  // Give the visible strokes first pick over nearby hit areas when arrows run close together.
+  overlay.innerHTML = `
+    <g class="promotion-hits">${paths.map(({ id, hit }) => `<path data-promotion-path="${id}" d="${hit}"/>`).join("")}</g>
+    <g class="promotion-strokes">${paths.map(({ id, from, to, line }) => `<path id="${id}" data-from-run="${from}" data-to-run="${to}" d="${line}"/>`).join("")}</g>
+    <g class="promotion-highlights"></g>`;
+  schedulePromotionHighlight();
+}
+
+let promotionFrame = 0;
+
+function schedulePromotionHighlight(): void {
+  promotionFrame ||= requestAnimationFrame(() => {
+    promotionFrame = 0;
+    const layer = lanes.querySelector<SVGGElement>(".promotion-highlights");
+    if (!layer) return;
+
+    const pointerPath = canHover.matches ? lanes.querySelector<SVGPathElement>(".promotion-strokes path:hover, .promotion-hits path:hover") : null;
+    const hoveredArrow = pointerPath?.dataset.promotionPath ?? pointerPath?.id;
+    const hoveredRun = canHover.matches ? lanes.querySelector(".card:hover")?.id : undefined;
+    const focusedRun = lanes.querySelector(":focus-visible")?.closest(".card")?.id;
+    const openedRuns = new Set([...lanes.querySelectorAll(".card[data-promotion-open]")].map((run) => run.id));
+    const selected: string[] = [];
+    const hovered: string[] = [];
+    for (const arrow of lanes.querySelectorAll<SVGPathElement>(".promotion-strokes path")) {
+      const from = arrow.dataset.fromRun!;
+      const to = arrow.dataset.toRun!;
+      const highlight = `<use href="#${arrow.id}"/>`;
+      if (hoveredArrow === arrow.id || hoveredRun === from || hoveredRun === to) hovered.push(highlight);
+      else if (focusedRun === from || focusedRun === to || openedRuns.has(from) || openedRuns.has(to)) selected.push(highlight);
+    }
+    // Draw the hovered arrows last while keeping their hit areas in place.
+    layer.innerHTML = selected.concat(hovered).join("");
+  });
 }
 
 const promotionLayout = new ResizeObserver(drawPromotions);
@@ -241,11 +282,18 @@ lanes.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
   if (target.closest("a")) return;
   const toggle = target.closest<HTMLElement>("[data-toggle]");
-  const chev = toggle?.querySelector("[aria-expanded]");
-  if (!toggle?.dataset.toggle || !chev) return;
-  choices.set(toggle.dataset.toggle, chev.getAttribute("aria-expanded") !== "true");
+  const key = toggle?.dataset.toggle;
+  const chev = toggle?.querySelector<HTMLButtonElement>("[aria-expanded]");
+  if (!key || !chev) return;
+  const restoreFocus = document.activeElement === chev;
+  choices.set(key, chev.getAttribute("aria-expanded") !== "true");
   render(true);
+  if (restoreFocus) lanes.querySelector<HTMLButtonElement>(`[data-toggle="${CSS.escape(key)}"] [aria-expanded]`)?.focus({ preventScroll: true });
 });
+
+for (const event of ["pointerover", "pointerout", "focusin", "focusout"]) {
+  lanes.addEventListener(event, schedulePromotionHighlight);
+}
 
 $("#refresh").addEventListener("click", () => void load(true));
 document.addEventListener("visibilitychange", () => {
