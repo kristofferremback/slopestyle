@@ -1,58 +1,25 @@
 # Merge safety banners
 
-One banner per rating, for the report's opening code block.
+One banner per verdict, for the report's opening code block.
 
-## 5
-
-```
-███████╗
-██╔════╝   MERGE SAFETY
-███████╗   ██ ██ ██ ██ ██
-╚════██║   HIGHLY CONFIDENT
-███████║   approve
-╚══════╝
-```
-
-## 4
+## Approve
 
 ```
-██╗  ██╗
-██║  ██║   MERGE SAFETY
-███████║   ██ ██ ██ ██ ░░
-╚════██║   CONFIDENT
-     ██║   approve
-     ╚═╝
+       ██╗
+      ██╔╝   MERGE SAFETY
+██╗  ██╔╝    ██ APPROVE
+╚██╗██╔╝     nothing blocks
+ ╚███╔╝
+  ╚══╝
 ```
 
-## 3
+## Hold
 
 ```
-██████╗
-╚════██╗   MERGE SAFETY
- █████╔╝   ██ ██ ██ ░░ ░░
- ╚═══██╗   GOOD BONES
-██████╔╝   hold
-╚═════╝
-```
-
-## 2
-
-```
-██████╗
-╚════██╗   MERGE SAFETY
- █████╔╝   ██ ██ ░░ ░░ ░░
-██╔═══╝    NOT CONFIDENT
-███████╗   hold
-╚══════╝
-```
-
-## 1
-
-```
- ██╗
-███║       MERGE SAFETY
-╚██║       ██ ░░ ░░ ░░ ░░
- ██║       DO NOT MERGE
- ██║       hold
- ╚═╝
+██╗ ██╗
+██║ ██║      MERGE SAFETY
+██║ ██║      ░░ HOLD
+██║ ██║      blockers below
+██║ ██║
+╚═╝ ╚═╝
 ```
