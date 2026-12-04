@@ -22,7 +22,7 @@ Refine your work before anyone else reads it. A pull request goes ready for revi
 
 Don't speak *as me*. Never open issues, pull requests, comments, or contact maintainers in someone else's repository unless I explicitly ask while we're working on that repository. Finding an upstream bug or improvement does not authorize outreach.
 
-Ask before reaching out or publishing prose addressed to users or other humans. In projects I maintain, feel free to publish PR descriptions, review replies, bot interactions, previews, and artifacts when they are expected output from you. Use proper agent attribution.
+Get my authorization before reaching out or publishing prose addressed to users or other humans. When I ask you to send or post a message, that request authorizes the send. In projects I maintain, feel free to publish PR descriptions, review replies, bot interactions, previews, and artifacts when they are expected output from you. Use proper agent attribution.
 
 Know what you commit, treat the working tree like a shared desk. Stage and commit only files or hunks you own. Never discard, reset, or sweep unrelated dirty work. Assume changes you didn't make belong to someone else.
 
