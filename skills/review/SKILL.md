@@ -19,6 +19,12 @@ Give each pass to a fresh reviewer with the SHAs, the intent and its files, neve
 - **Product behavior and proof:** use the change as a user would, at its real entry point, head beside base. Capture what works and what does not.
 - **Style:** at most five findings, each naming the cost it removes, with a short example of the fix.
 
+For calendar or timezone changes, including moved helpers, compare base and head at
+the affected boundary. Cover date-only values, timestamps with or without offsets,
+DST gaps and repeated hours, period boundaries, and range limits where relevant.
+When the result could depend on the machine’s timezone, run the same cases in UTC
+and a relevant non-UTC timezone.
+
 ## Verify
 
 Rerun every finding yourself and keep what reproduces. A finding is **proved** when a command at the head shows it, **traced** when source shows the full chain but nothing ran.
