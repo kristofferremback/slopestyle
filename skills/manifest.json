@@ -174,6 +174,32 @@
       "provenance": "original"
     },
     {
+      "name": "full-send",
+      "path": "skills/full-send",
+      "targets": [
+        "pi",
+        "claude-code",
+        "codex",
+        "hermes"
+      ],
+      "requires": [],
+      "source": "https://github.com/t3dotgg/tstack/tree/main/skills/full-send",
+      "provenance": "adapted"
+    },
+    {
+      "name": "full-stop",
+      "path": "skills/full-stop",
+      "targets": [
+        "pi",
+        "claude-code",
+        "codex",
+        "hermes"
+      ],
+      "requires": [],
+      "source": "https://github.com/t3dotgg/tstack/tree/main/skills/full-stop",
+      "provenance": "adapted"
+    },
+    {
       "name": "grill",
       "path": "skills/grill",
       "targets": [

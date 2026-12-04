@@ -46,6 +46,18 @@ The coordinating agent owns one verification plan across implementers, reviewers
 - Add regression tests for reported regressions or behavior important enough to protect.
 - Test what the code decides. A test that restates a config value, a literal, or source text passes by construction, and a test that removed code stays removed guards a change git already records.
 
+## Proof media
+
+When a change is visible in a running product (a UI, a page or document the product renders, or CLI output), its proof includes media of that product running at head:
+
+- a screenshot of each changed state on every surface it affects, desktop and mobile where both apply,
+- a recording when the change involves interaction, motion, timing, or a multi-step flow,
+- the same capture at the parent for a bug fix, showing the failure, and wherever a before and after shows the change better than head alone.
+
+For CLI output, the media is a captured text transcript, shown as a code block. Capture with test or synthetic data, and keep credentials, personal data, and machine identifiers out of frame. Save media outside the repository and carry the paths in the evidence handoff.
+
+Passing tests and code inspection back the media up; they never stand in for it. Capture with the tools the harness permits. When capture is impossible, the proof says why, and the verdict rests on the remaining evidence.
+
 ## Real-product verification
 
 When a repository lacks a scripted path to drive its real UI, CLI, service, or library surface, propose a repository-local `verify-<app>` skill. Create it only after approval. It defines:
