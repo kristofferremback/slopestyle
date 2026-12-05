@@ -30,6 +30,7 @@ Build feature-complete product behavior for every applicable surface. Start from
 - Navigable state lives in the URL. Opening an overlay pushes history; mobile Back and desktop Escape dismiss it; direct closure pops rather than adding history.
 - Keep controls in stable positions and footprints. Reserve delayed space or add new controls without shifting existing ones.
 - Batch related user-facing state into one coherent result. Do not make users watch internal sequencing.
+- An action shows its result to the person who took it from the action's own answer. Events and refetches carry it to everyone else.
 - Success is silent when the UI already shows it. Confirm copy and downloads in place. Reserve toasts for failure, warnings needing action, and deferred or offline state.
 - Render dates and times in the timezone users expect.
 
