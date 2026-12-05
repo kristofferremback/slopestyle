@@ -16,7 +16,7 @@ Every pass starts from what the base already does for each affected caller and s
 Give each pass to a fresh reviewer with the SHAs, the intent and its files, never your conclusions. A request for one pass runs only that pass. Split large diffs into groups that must be read together; every changed file is read.
 
 - **Correctness:** for every branch the change adds or alters, list how it fails: callers, consumers, retries, cancellation, partial failure across stores, concurrency, timing, reverse actions. Close each hypothesis as proved, traced or disproved. Run what you claim: a failing test, a probe, a sandbox run (`sandbox`, `test`). Run the PR's own tests for the branches you rely on. Done when every hypothesis is closed, not when the first blockers are found.
-- **Product behavior and proof:** use the change as a user would, at its real entry point, head beside base. Capture what works and what does not.
+- **Product behavior and proof:** use the change as a user would, at its real entry point, head beside base. Capture what works and what does not. For each action the change adds, name where the acting user's screen gets its result: the action's own answer, or an event or refetch that follows it.
 - **Style:** at most five findings, each naming the cost it removes, with a short example of the fix.
 
 For calendar or timezone changes, including moved helpers, compare base and head at
@@ -31,7 +31,7 @@ Rerun every finding yourself and keep what reproduces. A finding is **proved** w
 
 ## Severity
 
-- **P1, blocks:** proved, introduced by this change, and breaks the accepted outcome. Proof makes a finding real; harm makes it P1. Wrong or lost data, a failed or half-applied operation, or a blocked user flow is P1, legacy records included. A blank or missing cell, a cosmetic gap, or a limit the base already had is P2 or P3. A traced risk to security, tenant isolation, data loss, migrations or concurrency is a P1 decision for Kris, except rollout timing below.
+- **P1, blocks:** proved, introduced by this change, and breaks the accepted outcome. Proof makes a finding real; harm makes it P1. Wrong or lost data, a failed or half-applied operation, or a blocked user flow is P1, legacy records included. A screen that denies what the user just did, such as a list still empty after they added to it, is a failed operation to that user, however briefly it shows. A blank or missing cell, a cosmetic gap, or a limit the base already had is P2 or P3. A traced risk to security, tenant isolation, data loss, migrations or concurrency is a P1 decision for Kris, except rollout timing below.
 - **P2:** a real defect short of that, including behavior the intent discloses or the base already has.
 - **P3:** minor.
 
@@ -51,7 +51,7 @@ Rate the change. The rating is your working judgement and stays in your notes.
 4. **Confident:** does what the intent wants and is unlikely to regress or fail.
 5. **Highly confident:** does what the intent wants and is highly unlikely to regress or fail. The passes ran it at its real entry point and what remains is minor.
 
-Before rating, challenge every P1 as Kris would: is it proved at the head, introduced by this change, would production reach it, and does holding this approval prevent the harm? A trigger production rarely reaches, such as an injected fault, a partial apply or a sub-second race, makes the finding a P2 unless the data it loses is unrecoverable. Security and tenant isolation findings keep their grade. A harm that merge order, another open PR or the base already accounts for is a note, not a blocker.
+Before rating, challenge every P1 as Kris would: is it proved at the head, introduced by this change, would production reach it, and does holding this approval prevent the harm? A trigger production rarely reaches, such as an injected fault, a partial apply or a sub-second race, makes the finding a P2 unless the data it loses is unrecoverable. A race the change runs on every use, such as an action's answer against the event that follows it, is one production reaches: grade its losing order. Security and tenant isolation findings keep their grade. A harm that merge order, another open PR or the base already accounts for is a note, not a blocker.
 
 An open P1, including one awaiting Kris's decision, caps the rating at 3: good bones when the fix leaves the design standing, lower when it does not. Many weak P2s scattered in corners can stay a 4. P2s on the path the change exists to deliver, or that together leave users seeing wrong results, make it a 3. Most changes land on 3 to 5, 2 is rare, and 1 is reserved for the truly bad.
 

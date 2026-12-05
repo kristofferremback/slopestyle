@@ -18,7 +18,7 @@ Write the analysis for each finding before its outcome.
 1. State the central claim and its conditions. Locate the described behavior in the fixed source, searching beyond the quoted snippet; an incorrect location alone does not settle the claim.
 2. Rerun the reviewer's command at the fixed head. A finding that arrived without a command, or whose rerun passes, can still be traced or disproven from source; it cannot be proved.
 3. Trace the relevant execution path through callers, consumers, state owners, and enforcement boundaries. A protection elsewhere counts when it covers the claimed path; check alternate entry points and bypasses. For concurrency, security, and compatibility claims, inspect ordering, enforcement, and retained guarantees rather than assuming the language or runtime supplies them.
-4. When a traced claim is cheap to run, write the probe and rerun the outcome. Disproof may span several functions or files: cite each premise and explain how they rule out the claimed failure. A passing happy-path test or an untraced assumption is insufficient. When a material premise remains uncertain, keep the finding unverified and name the missing evidence.
+4. When a traced claim is cheap to run, write the probe and rerun the outcome. Prove a race by forcing its losing order: hold one side back and run the other. A run that lets both sides go only reports which one this machine favours. Disproof may span several functions or files: cite each premise and explain how they rule out the claimed failure. A passing happy-path test or an untraced assumption is insufficient. When a material premise remains uncertain, keep the finding unverified and name the missing evidence.
 
 ## Style evidence
 

@@ -6,6 +6,6 @@ Before writing code for a finding, record its relationship to the accepted behav
 
 - **Fix at the owner.** For an in-scope defect or maintainability problem, repair the responsible owner and reuse its protections. Preserve required behavior while improving structure or readability. Necessary complexity earns its place through the requirement it serves.
 - **Remove or reroute.** If the finding targets machinery this change introduced unnecessarily or duplicates an existing owner, remove it or use that owner before hardening it. Preserve accepted behavior and existing guarantees unless their change was explicitly agreed.
-- **Propose beyond scope.** Report real risks outside the accepted outcome with their impact, a proposed boundary, and the decision needed. Continue unblocked in-scope work.
+- **Propose beyond scope.** Report real risks outside the accepted outcome with their impact, a proposed boundary, and the decision needed. Continue unblocked in-scope work. A known limit in the PR is this decision: it names the design change or outside work its fix would need. A finding whose fix fits inside the change gets the fix.
 
 The decision is complete when the remedy satisfies the required behavior at its owner, or the report identifies the remaining uncertainty or scope decision.
