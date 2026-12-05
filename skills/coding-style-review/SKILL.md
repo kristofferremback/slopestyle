@@ -1,6 +1,6 @@
 ---
 name: coding-style-review
-description: Use when asked for a standalone coding-style review against CODINGSTYLE.md. Code and PR reviews through review already include this pass.
+description: Use when asked for a standalone coding-style review. Code and PR reviews through review already include this pass.
 ---
 
 # Coding Style Review
