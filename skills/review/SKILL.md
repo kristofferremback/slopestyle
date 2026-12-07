@@ -65,15 +65,19 @@ A re-review reads the earlier review and closes each of its blockers against wha
 
 ## Risk
 
-Merge safety asks whether the change is right. Risk asks what it costs if the change is wrong anyway, in a way nobody caught. Set it beside merge safety, from the change itself rather than the findings; it never moves the verdict. Score where a failure would land: a crash in the command palette is low, one in the composer moderate or more.
+Merge safety asks whether the change is right. Risk asks what it costs if the change is wrong anyway, in a way nobody caught. Set it beside merge safety, from the change itself rather than the findings; it never moves the verdict. Score where a failure would land: a crash in the command palette is a 2, one in the composer a 3 or more.
 
-Start from the stakes, and take the highest level any part of the change reaches:
+Score it from 1 to 5, the safest first. The score is your working judgement and stays in your notes. Start from the stakes, and take the highest rung any part of the change reaches:
 
-- **Low:** copy, presentation, a new path no existing user reaches, a secondary flow such as how a command palette sorts, or work off the hot path.
-- **Moderate:** the product's happy path, the flows most users touch on most visits, such as a chat app's composer and timeline.
-- **High:** what every visit needs to work at all, such as signing in, loading the app or sending a message; changed behavior in a sensitive area such as auth, permissions, billing or tenant scoping; an undo that needs a repair, backfill or migration after the revert; or a credible path to a tenant isolation breach, irreversible data loss, leaked credentials or secrets, or other harm to users or us that nothing restores.
+1. **Minimal:** copy, presentation, or a new path no existing user reaches.
+2. **Low:** a secondary flow, such as how a command palette sorts, or work off the hot path.
+3. **Moderate:** the product's happy path, the flows most users touch on most visits, such as a chat app's composer and timeline.
+4. **High:** what every visit needs to work at all, such as signing in, loading the app or sending a message; changed behavior in a sensitive area such as auth, permissions, billing or tenant scoping; or an undo that needs a repair, backfill or migration after the revert.
+5. **Severe:** a credible path to a tenant isolation breach, irreversible data loss, leaked credentials or secrets, or other harm to users or us that nothing restores.
 
-Then weigh the proof the PR brings. The running app with receipts, such as screenshots, video, logs or payloads, leaves the stakes as they are. No proof, tests only or a spike raise them one level. Proof in a live-like environment, such as staging, lowers them one level, and so does a feature flag that ships off with the base behavior as its off path. A credible path to harm that nothing restores stays high.
+Then weigh the proof the PR brings. The running app with receipts, such as screenshots, video, logs or payloads, leaves the stakes as they are. No proof, tests only or a spike raise them one step. Proof in a live-like environment, such as staging, lowers them one step, and so does a feature flag that ships off with the base behavior as its off path. Keep the score within 1 to 5, and a change whose stakes are 5 at 4 or above.
+
+The report carries the **risk** level: **low** at 1 or 2, **moderate** at 3, **high** at 4 or 5.
 
 ## Report
 
