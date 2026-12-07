@@ -41,7 +41,7 @@ Validation a status check owns, such as agent evals, and manual validation never
 
 ## Merge safety
 
-Severity grades each finding alone. Merge safety grades the whole change: does it do what the intent wants, and will it hold in production? You set it as coordinator, once every finding is verified and graded, from what the findings add up to. A single-pass request or a plan review reports its findings without a verdict.
+Severity grades each finding alone. Merge safety grades the whole change: does it do what the intent wants, and will it hold in production? You set it as coordinator, once every finding is verified and graded, from what the findings add up to. A single-pass request or a plan review reports its findings without a verdict or risk.
 
 Rate the change. The rating is your working judgement and stays in your notes.
 
@@ -61,11 +61,25 @@ Each blocker states what clears it: the outcome the intent requires, as a comman
 
 The **remedy** is how the change reaches that outcome, and you own it. A reviewer sees the path it broke, so the fix it proposes sits on that path. Choose each remedy against the whole change and the app around it, through [fix disposition](references/fix-disposition.md); blockers that share a cause get one remedy. Then return the remedy to the reviewer that found the blocker, or a fresh one given the finding, to break as it broke the change. A remedy it cannot break stands; a case it names revises the remedy once. The report carries the remedy that survives, or both positions where you still disagree. When no remedy leaves the design standing, say that instead, and name what the intent needs that this design cannot give.
 
-A re-review reads the earlier review and closes each of its blockers against what clears it, at the new head.
+A re-review reads the earlier review and closes each of its blockers against what clears it, at the new head, and sets risk afresh.
+
+## Risk
+
+Merge safety asks whether the change is right. Risk asks what it costs if the change is wrong anyway, in a way nobody caught. Set it beside merge safety, from the change itself rather than the findings; it never moves the verdict. Score where a failure would land: a crash in the command palette is a 2, one in the composer a 3 or more.
+
+Start from the stakes, 1 the safest, and take the highest rung any part of the change reaches:
+
+1. **Minimal:** copy, presentation, or a new path no existing user reaches.
+2. **Low:** a secondary flow, such as how a command palette sorts, or work off the hot path.
+3. **Moderate:** the product's happy path, the flows most users touch on most visits, such as a chat app's composer and timeline.
+4. **High:** what every visit needs to work at all, such as signing in, loading the app or sending a message; changed behavior in a sensitive area such as auth, permissions, billing or tenant scoping; or an undo that needs a repair, backfill or migration after the revert.
+5. **Severe:** a credible path to a tenant isolation breach, irreversible data loss, leaked credentials or secrets, or other harm to users or us that nothing restores.
+
+Then weigh the proof the PR brings. The running app with receipts, such as screenshots, video, logs or payloads, leaves the stakes as they are. No proof, tests only or a spike raise them one step. Proof in a live-like environment, such as staging, lowers them one step, and so does a feature flag that ships off with the base behavior as its off path. Keep the result within 1 to 5, and a change whose stakes are 5 at 4 or above.
 
 ## Report
 
-Write for a phone. Open with the banner for the verdict, copied verbatim from [merge safety banners](references/merge-safety.md), and one sentence on the findings the verdict rests on. A hold then lists its blockers, one line each: the finding and what clears it. Then every actionable finding, P1 first: location, trigger, the consequence followed through to the user, evidence, and the smallest fix or decision. Each blocker adds the command, its output and the remedy in place of the smallest fix. A behavior change the intent does not mention, such as a stricter check, a lost setting or a new state the old code never reached, is a P2 decision for the author with its source evidence, even before it runs; it never goes in the appendix. Then at most five style findings and a short paragraph per question. The appendix holds only hypotheses missing a step in their chain. The report is done when every closed hypothesis that is not disproved appears in it; a finding left out is a finding lost.
+Write for a phone. Open with the banner for the verdict, copied verbatim from [merge safety banners](references/merge-safety.md), and one sentence on the findings the verdict rests on. The next line reads `Risk N/5, <label of N>:` and names what sets it: the stakes rung, the proof and any flag. A hold then lists its blockers, one line each: the finding and what clears it. Then every actionable finding, P1 first: location, trigger, the consequence followed through to the user, evidence, and the smallest fix or decision. Each blocker adds the command, its output and the remedy in place of the smallest fix. A behavior change the intent does not mention, such as a stricter check, a lost setting or a new state the old code never reached, is a P2 decision for the author with its source evidence, even before it runs; it never goes in the appendix. Then at most five style findings and a short paragraph per question. The appendix holds only hypotheses missing a step in their chain. The report is done when every closed hypothesis that is not disproved appears in it; a finding left out is a finding lost.
 
 Posting the review, approving the PR and requesting changes all reach GitHub as one PR review. The body opens as the report does, and holds whatever has no code to sit on. Each finding goes once, as an inline comment [placed on the code](references/style-worksheet.md#place-comments-on-the-code), where the author can reply to it. Submit it as a comment unless Kris asks for an approval or change request.
 
