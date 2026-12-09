@@ -15,6 +15,8 @@ Every pass starts from what the base already does for each affected caller and s
 
 Give each pass to a fresh reviewer with the SHAs, the intent and its files, never your conclusions. A request for one pass runs only that pass. Split large diffs into groups that must be read together; every changed file is read.
 
+Each correctness and product finding a reviewer returns carries its **production trigger**: the real user, input or system event that reaches it, how often production produces that, from every use to only under an injected fault, and the impact when it does, followed through to the user, including whether it recovers on its own.
+
 - **Correctness:** for every branch the change adds or alters, list how it fails: callers, consumers, retries, cancellation, partial failure across stores, concurrency, timing, reverse actions. Close each hypothesis as proved, traced or disproved. Run what you claim: a failing test, a probe, a sandbox run (`sandbox`, `test`). Run the PR's own tests for the branches you rely on. Done when every hypothesis is closed, not when the first blockers are found.
 - **Product behavior and proof:** use the change as a user would, at its real entry point, head beside base. Capture what works and what does not. For each action the change adds, name where the acting user's screen gets its result: the action's own answer, or an event or refetch that follows it.
 - **Style:** at most five findings, each naming the cost it removes, with a short example of the fix.
@@ -31,11 +33,13 @@ Rerun every finding yourself and keep what reproduces. A finding is **proved** w
 
 ## Severity
 
-- **P1, blocks:** proved, introduced by this change, and breaks the accepted outcome. Proof makes a finding real; harm makes it P1. Wrong or lost data, a failed or half-applied operation, or a blocked user flow is P1, legacy records included. A screen that denies what the user just did, such as a list still empty after they added to it, is a failed operation to that user, however briefly it shows. A blank or missing cell, a cosmetic gap, or a limit the base already had is P2 or P3. A traced risk to security, tenant isolation, data loss, migrations or concurrency is a P1 decision for Kris, except rollout timing below.
+- **P1, blocks:** proved, introduced by this change, and breaks the accepted outcome. Proof makes a finding real; harm makes it P1. Wrong or lost data, a failed or half-applied operation, or a blocked user flow is P1, legacy records included. A screen that denies what the user just did, such as a list still empty after they added to it, is a failed operation to that user, however briefly it shows. A blank or missing cell, a cosmetic gap, or a limit the base already had is P2 or P3. A traced risk to security, tenant isolation, data loss, migrations or concurrency is a P1 decision for Kris, except rollout timing and unreached triggers below.
 - **P2:** a real defect short of that, including behavior the intent discloses or the base already has.
 - **P3:** minor.
 
 Rollout timing sits outside the scale. A finding that needs two releases overlapping, a flag reaching instances unevenly or the moment a flag switches goes in the report as a one-line note for Kris, proved or traced, even when it describes lost data or a race, and leaves merge safety alone. Its answer is a cheaper design, not more code. Only security and tenant isolation are graded as usual. A finding that exists only after redeploying an older image is no finding.
+
+A finding with an **unreached trigger** also sits outside the scale: an input nobody sends, a configuration nobody runs, a limit far above real volume or a fault the platform already recovers from, such as by retrying. It goes in the report as a one-line note naming the evidence that production does not reach it, such as the callers, upstream validation, the deployed configuration or measured volume, without a fix. A guard for a path nobody takes is code to maintain with nothing to protect. Without that evidence, grade the finding as usual. The flag left off and legacy records are states production reaches, and a fault nothing recovers from, a partial apply or a race is rare rather than unreached. Security and tenant isolation are graded as usual: an attacker sends what users do not.
 
 Validation a status check owns, such as agent evals, and manual validation never block; name what the author should run. Reviewing changed eval or test code is ordinary review.
 
@@ -65,24 +69,26 @@ A re-review reads the earlier review and closes each of its blockers against wha
 
 ## Risk
 
-Merge safety asks whether the change is right. Risk asks what it costs if the change is wrong anyway, in a way nobody caught. Set it beside merge safety, from the change itself rather than the findings; it never moves the verdict. Score where a failure would land: a crash in the command palette is a 2, one in the composer a 3 or more.
+Merge safety asks whether the change is right. Risk asks what it costs if the change is wrong anyway, in a way nobody caught. Set it beside merge safety, from the change itself rather than the findings; it never moves the verdict.
 
-Score it from 1 to 5, the safest first. The score is your working judgement and stays in your notes. Start from the stakes, and take the highest rung any part of the change reaches:
+Score the door. A two-way door is a change a revert fully undoes. A one-way door leaves something wrong after the revert: data that stays wrong, messages sent, money moved, access granted. Data a reverted base ignores is two-way. The rung follows how hard a failure is to undo and whether it blocks a core flow, whatever its reach: a hover style on every screen is a 1, a wrong write to one tenant's records a 4.
 
-1. **Minimal:** copy, presentation, or a new path no existing user reaches.
-2. **Low:** a secondary flow, such as how a command palette sorts, or work off the hot path.
-3. **Moderate:** the product's happy path, the flows most users touch on most visits, such as a chat app's composer and timeline.
-4. **High:** what every visit needs to work at all, such as signing in, loading the app or sending a message; changed behavior in a sensitive area such as auth, permissions, billing or tenant scoping; or an undo that needs a repair, backfill or migration after the revert.
+Score it from 1 to 5, the safest first. The score is your working judgement and stays in your notes. Take the highest rung any part of the change reaches:
+
+1. **Minimal:** two-way, and presentation only, anywhere in the app, with every control still reachable: copy, styling, layout, and hover, focus and selection highlights. Also a new path no existing user reaches.
+2. **Low:** two-way behavior a revert undoes, with nothing stored to repair, such as how a list sorts or scrolls.
+3. **Moderate:** two-way, but a failure would block what every visit needs while it is live, such as signing in, loading the app, saving or sending.
+4. **High:** one-way: data that needs a repair, backfill or migration after the revert, messages sent or charges made, or changed behavior in auth, permissions, billing or tenant scoping.
 5. **Severe:** a credible path to a tenant isolation breach, irreversible data loss, leaked credentials or secrets, or other harm to users or us that nothing restores.
 
-Then weigh the proof the PR brings. The running app with receipts, such as screenshots, video, logs or payloads, leaves the stakes as they are. No proof, tests only or a spike raise them one step. Proof in a live-like environment, such as staging, lowers them one step, and so does a feature flag that ships off with the base behavior as its off path. Keep the score within 1 to 5, and a change whose stakes are 5 at 4 or above.
+When the stakes are 3 or more, weigh the proof the PR brings. The running app with receipts, such as screenshots, video, logs or payloads from a sandbox, leaves the stakes as they are. No proof, tests only or a spike raise them one step. Proof in a live-like environment, such as staging, lowers them one step, and so does a feature flag that ships off with the base behavior as its off path. Keep the score within 1 to 5, a one-way change at 3 or above, and a change whose stakes are 5 at 4 or above.
 
 The report carries the **risk** level: **low** at 1 or 2, **moderate** at 3, **high** at 4 or 5.
 
 ## Report
 
-Write for a phone. Open with the banner for the verdict, copied verbatim from [merge safety banners](references/merge-safety.md), and one sentence on the findings the verdict rests on. The next line reads `Risk: <level>` and names what sets it: the stakes, the proof and any flag. A hold then lists its blockers, one line each: the finding and what clears it. Then every actionable finding, P1 first: location, trigger, the consequence followed through to the user, evidence, and the smallest fix or decision. Each blocker adds the command, its output and the remedy in place of the smallest fix. A behavior change the intent does not mention, such as a stricter check, a lost setting or a new state the old code never reached, is a P2 decision for the author with its source evidence, even before it runs; it never goes in the appendix. Then at most five style findings and a short paragraph per question. The appendix holds only hypotheses missing a step in their chain. The report is done when every closed hypothesis that is not disproved appears in it; a finding left out is a finding lost.
+Write for a phone. Open with the banner for the verdict, copied verbatim from [merge safety banners](references/merge-safety.md), and one sentence on the findings the verdict rests on. The next line reads `Risk: <level>` and names what sets it: the door, the stakes, the proof and any flag. A hold then lists its blockers, one line each: the finding and what clears it. Then every actionable finding, P1 first: location, production trigger, evidence, and the smallest fix or decision. Each blocker adds the command, its output and the remedy in place of the smallest fix. A behavior change the intent does not mention, such as a stricter check, a lost setting or a new state the old code never reached, is a P2 decision for the author with its source evidence, even before it runs; it never goes in the appendix. Then at most five style findings and a short paragraph per question. The appendix holds only hypotheses missing a step in their chain. The report is done when every closed hypothesis that is not disproved appears in it; a finding left out is a finding lost.
 
-Posting the review, approving the PR and requesting changes all reach GitHub as one PR review. The body opens as the report does, and holds whatever has no code to sit on. Each finding goes once, as an inline comment [placed on the code](references/style-worksheet.md#place-comments-on-the-code), where the author can reply to it. Submit it as a comment unless Kris asks for an approval or change request.
+Posting the review, approving the PR and requesting changes all reach GitHub as one PR review. The body opens as the report does, and holds whatever has no code to sit on. Notes go in the body. Each finding goes once, as an inline comment [placed on the code](references/style-worksheet.md#place-comments-on-the-code), where the author can reply to it. Submit it as a comment unless Kris asks for an approval or change request.
 
 Finish within the time you have; report what you did not reach.
