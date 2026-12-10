@@ -3,7 +3,7 @@
   "hosts": {
     "kristoffer-mbp-galdera": { "aliases": ["kristoffer-mbp-galdera.local", "Kristoffers-MacBook-Pro", "Kristoffers-MacBook-Pro.local", "Kristoffers-MBP"] },
     "homelab": { "aliases": [] },
-    "kristoffer-devbox": { "aliases": ["devbox-kristoffer"] }
+    "kristoffer-devbox": { "aliases": [] }
   },
   "skills": { "beg-for-reviews": ["kristoffer-mbp-galdera", "kristoffer-devbox"], "coding-style-review": ["kristoffer-mbp-galdera", "kristoffer-devbox"], "datadog": ["kristoffer-mbp-galdera", "kristoffer-devbox"], "slopshare": ["homelab"], "use-github": ["kristoffer-mbp-galdera", "kristoffer-devbox"], "use-linear": ["kristoffer-mbp-galdera", "kristoffer-devbox"], "use-slack": ["kristoffer-mbp-galdera", "kristoffer-devbox"] },
   "subagents": {},
