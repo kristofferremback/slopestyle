@@ -100,7 +100,7 @@ Before the first managed installation on that machine, move the standalone `~/.c
 
 ## Host selection
 
-`hosts.json` registers `kristoffer-mbp-galdera` and `homelab`, using stable machine IDs. The installer matches the local OS hostname against those IDs and their aliases, ignoring case and a trailing dot. It does not contact Tailscale. The laptop uses the static macOS hostname `kristoffer-mbp-galdera`. Its previous macOS names remain aliases so sync can install this configuration before the machine is renamed.
+`hosts.json` registers `kristoffer-mbp-galdera`, `homelab`, and `kristoffer-devbox`, using stable machine IDs. The installer matches the local OS hostname against those IDs and their aliases, ignoring case and a trailing dot. It does not contact Tailscale. The laptop uses the static macOS hostname `kristoffer-mbp-galdera`. Its previous macOS names remain aliases so sync can install this configuration before the machine is renamed. The devbox mirrors the laptop's selections and matches its hostname `devbox-kristoffer` as an alias.
 
 To assign a machine explicitly, write a registered ID to `~/.config/slopestyle/host`:
 
@@ -124,7 +124,7 @@ The registry's `skills` and `subagents` maps restrict managed entries by name. A
 }
 ```
 
-This example shows the two restriction maps. The checked-in registry restricts Datadog to the laptop and slopshare to homelab. Its `hosts` map defines machine IDs and their `aliases`. Unknown skill, subagent, slot, or host names and ambiguous aliases fail validation.
+This example shows the two restriction maps. The checked-in registry restricts Datadog to the laptop and devbox, and slopshare to homelab. Its `hosts` map defines machine IDs and their `aliases`. Unknown skill, subagent, slot, or host names and ambiguous aliases fail validation.
 
 ### Guidance slots
 
