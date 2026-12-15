@@ -17,6 +17,8 @@ Give each pass to a fresh reviewer with the SHAs, the intent and its files, neve
 
 Each correctness and product finding a reviewer returns carries its **production trigger**: the real user, input or system event that reaches it, how often production produces that, from every use to only under an injected fault, and the impact when it does, followed through to the user, including whether it recovers on its own.
 
+For a **disclosure finding**, trace the data from its source to each destination and its readers. Identify what needs protection and what makes that access or retention unauthorized. A test marker shows where input goes. Before recommending redaction, check what the system puts there and who needs to see it. Someone could paste a secret into any shared field. That possibility alone does not establish a disclosure.
+
 - **Correctness:** for every branch the change adds or alters, list how it fails: callers, consumers, retries, cancellation, partial failure across stores, concurrency, timing, reverse actions. Close each hypothesis as proved, traced or disproved. Run what you claim: a failing test, a probe, a sandbox run (`sandbox`, `test`). Run the PR's own tests for the branches you rely on. Done when every hypothesis is closed, not when the first blockers are found.
 - **Product behavior and proof:** use the change as a user would, at its real entry point, head beside base. Capture what works and what does not. For each action the change adds, name where the acting user's screen gets its result: the action's own answer, or an event or refetch that follows it.
 - **Style:** at most five findings, each naming the cost it removes, with a short example of the fix.
