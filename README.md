@@ -326,3 +326,5 @@ Local API:
 - `POST /api/runs/ID/complete` with `{}`: explicitly complete a dispatched run and advance only its run consumer.
 
 POST requests require JSON and same-origin browser access. The API binds to loopback, rejects foreign Host/Origin headers, exposes no CORS permission, and returns sanitized errors. Treat source bodies as untrusted data. Missing source reads retain prior evidence and expose a gap rather than claiming fresh coverage.
+
+Hi from devbox!
